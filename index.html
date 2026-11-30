@@ -640,7 +640,7 @@ projects.forEach(([g,list])=>{
 const pv=$('.pv'); let px=0,py=0;
 pv.innerHTML='<img alt=""><video muted playsinline loop preload="none" disablepictureinpicture></video><div class="r"></div><div class="b"></div><div class="sl"></div><div class="pg"></div><div class="lab mono"><span></span><span></span></div>';
 const pvImg=$('img',pv), pvV=$('video',pv), pvR=$('.r',pv), pvB=$('.b',pv), pvSl=$('.sl',pv), pvPg=$('.pg',pv), pvLab=$$('.lab span',pv);
-const MV=n=>`assets/work/v/${n}.mp4`, MP=n=>`assets/work/v/${n}.jpg`;
+const MV=n=>`assets/work/v/${n}.mp4?v=2`, MP=n=>`assets/work/v/${n}.jpg?v=2`;
 let pvP=null, pvRaf=0;
 function pvGlitch(mid){ if(RM){mid();return;} pv.classList.add('gl'); pvSl.innerHTML='';
   for(let k=0;k<5;k++){const s=document.createElement('i');s.style.top=(Math.random()*92)+'%';s.style.height=(1+Math.random()*9)+'px';pvSl.appendChild(s);}
