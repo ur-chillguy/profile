@@ -213,6 +213,9 @@ section{position:relative}
 .pv.gl .r{opacity:.9;transform:translateX(-8px);animation:gl .2s steps(2) infinite}
 .pv.gl .b{opacity:.9;transform:translateX(8px);animation:gl .18s steps(2) infinite reverse}
 .pv.gl img{filter:contrast(1.4) saturate(.6)}
+.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}.pv video.on{opacity:1}
+.pv.gl video{filter:contrast(1.4) saturate(.6)}
+.pv .pg{position:absolute;left:0;bottom:0;height:2px;width:100%;background:rgba(230,229,223,.75);transform-origin:left;transform:scaleX(0);z-index:2}
 .pv .sl{position:absolute;inset:0}.pv .sl i{position:absolute;left:0;right:0;background:#fff;mix-blend-mode:difference}
 .pv .lab{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:22px 12px 9px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#e6e5df;font-size:10px}
 .pv .lab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pv .lab span:last-child{white-space:nowrap}
@@ -609,19 +612,19 @@ const words=$$('.w',mani);
 const W=k=>Array.from({length:k[1]},(_,i)=>`assets/work/${k[0]}-${i+1}.jpg`);
 const projects=[
   ['Client systems · ur.chillpartner',[
-    {t:'La Rose',ty:'Reservation system',st:'Apps Script · Sheets',s:'Client',imgs:W(['larose',3])},
-    {t:'Arjuna Sport Massage',ty:'Reservation app',st:'Apps Script · own domain',s:'Client',u:'https://arjunasportmassagebjb.com/',imgs:W(['arjuna',2])},
-    {t:'PERHAPI Kalsel',ty:'Web profile + admin',st:'Web · CMS · cPanel',s:'Client',u:'https://perhapikalsel.com/',imgs:W(['perhapi',2])},
-    {t:'Your Coffee Shop',ty:'Ordering, cashier & stock',st:'Web app · QRIS',s:'Proposal',u:'https://ur-chillguy.github.io/your-coffee-shop/',imgs:W(['coffee',2])},
+    {t:'La Rose',ty:'Reservation system',st:'Apps Script · Sheets',s:'Client',imgs:W(['larose',3]),v:'larose'},
+    {t:'Arjuna Sport Massage',ty:'Reservation app',st:'Apps Script · own domain',s:'Client',u:'https://arjunasportmassagebjb.com/',imgs:W(['arjuna',2]),v:'arjuna'},
+    {t:'PERHAPI Kalsel',ty:'Web profile + admin',st:'Web · CMS · cPanel',s:'Client',u:'https://perhapikalsel.com/',imgs:W(['perhapi',2]),v:'perhapi'},
+    {t:'Your Coffee Shop',ty:'Ordering, cashier & stock',st:'Web app · QRIS',s:'Proposal',u:'https://ur-chillguy.github.io/your-coffee-shop/',imgs:W(['coffee',2]),v:'coffee'},
   ]],
   ['Internal tools · Arutmin',[
-    {t:'Comdev & SHEC Dashboard Suite',ty:'Case study',st:'HTML/JS · Chart.js · SharePoint',s:'Internal',imgs:W(['dashboard',2]),blur:1},
-    {t:'UMKM & Community Map',ty:'Case study',st:'Leaflet.js · GeoJSON',s:'Internal',imgs:W(['umkm',2]),blur:1},
-    {t:'PPM Regulatory Compliance Tracker',ty:'Case study',st:'HTML/JS · Timeline UI',s:'Internal',imgs:W(['ppm',2])},
+    {t:'Comdev & SHEC Dashboard Suite',ty:'Case study',st:'HTML/JS · Chart.js · SharePoint',s:'Internal',imgs:W(['dashboard',2]),v:'dashboard',note:'Angka ilustrasi'},
+    {t:'UMKM & Community Map',ty:'Case study',st:'Leaflet.js · GeoJSON',s:'Internal',imgs:W(['umkm',2]),v:'umkm',note:'Data dummy'},
+    {t:'PPM Regulatory Compliance Tracker',ty:'Case study',st:'HTML/JS · Timeline UI',s:'Internal',imgs:W(['ppm',2]),v:'ppm'},
   ]],
   ['Own products',[
-    {t:'ur.financialguy',ty:'Personal finance app',st:'Web app · offline-first',s:'Live',u:'https://ur-chillguy.github.io/ur-financialguy/',imgs:W(['financialguy',2])},
-    {t:'ur.coachguy',ty:'Adaptive training planner',st:'Web app · GitHub Pages',s:'Beta',u:'https://ur-chillguy.github.io/ur-coachguy/',imgs:W(['coachguy',2])},
+    {t:'ur.financialguy',ty:'Personal finance app',st:'Web app · offline-first',s:'Live',u:'https://ur-chillguy.github.io/ur-financialguy/',imgs:W(['financialguy',2]),v:'financialguy'},
+    {t:'ur.coachguy',ty:'Adaptive training planner',st:'Web app · GitHub Pages',s:'Beta',u:'https://ur-chillguy.github.io/ur-coachguy/',imgs:W(['coachguy',2]),v:'coachguy'},
   ]],
 ];
 const PJ=[]; const idx=$('#idx'); let no=0;
@@ -635,19 +638,36 @@ projects.forEach(([g,list])=>{
   });
 });
 const pv=$('.pv'); let px=0,py=0;
-pv.innerHTML='<img alt=""><div class="r"></div><div class="b"></div><div class="sl"></div><div class="lab mono"><span></span><span></span></div>';
-const pvImg=$('img',pv), pvR=$('.r',pv), pvB=$('.b',pv), pvSl=$('.sl',pv), pvLab=$$('.lab span',pv);
-let pvL=[], pvI=0, pvT=null, pvP=null;
-const pvSet=i=>{pvImg.src=pvL[i];pvR.style.backgroundImage=pvB.style.backgroundImage=`url(${pvL[i]})`;pvLab[1].textContent=(pvP.blur?'Data blurred · ':'')+String(i+1).padStart(2,'0')+' / '+String(pvL.length).padStart(2,'0');};
+pv.innerHTML='<img alt=""><video muted playsinline loop preload="none" disablepictureinpicture></video><div class="r"></div><div class="b"></div><div class="sl"></div><div class="pg"></div><div class="lab mono"><span></span><span></span></div>';
+const pvImg=$('img',pv), pvV=$('video',pv), pvR=$('.r',pv), pvB=$('.b',pv), pvSl=$('.sl',pv), pvPg=$('.pg',pv), pvLab=$$('.lab span',pv);
+const MV=n=>`assets/work/v/${n}.mp4`, MP=n=>`assets/work/v/${n}.jpg`;
+let pvP=null, pvRaf=0;
 function pvGlitch(mid){ if(RM){mid();return;} pv.classList.add('gl'); pvSl.innerHTML='';
   for(let k=0;k<5;k++){const s=document.createElement('i');s.style.top=(Math.random()*92)+'%';s.style.height=(1+Math.random()*9)+'px';pvSl.appendChild(s);}
   setTimeout(mid,110); clearTimeout(pv._g); pv._g=setTimeout(()=>{pv.classList.remove('gl');pvSl.innerHTML='';},260); }
+function pvTick(){ if(pvV.duration) pvPg.style.transform=`scaleX(${pvV.currentTime/pvV.duration})`; pvRaf=requestAnimationFrame(pvTick); }
+function pvShow(p){
+  const still=p.v?MP(p.v):p.imgs[0];
+  pvImg.src=still; pvR.style.backgroundImage=pvB.style.backgroundImage=`url(${still})`;
+  pvLab[0].textContent=p.t; pvLab[1].textContent=(p.note?p.note+' · ':'')+(p.v&&!RM?'Motion':'Preview');
+  pvV.classList.remove('on'); pvPg.style.transform='scaleX(0)';
+  if(!p.v||RM){pvV.pause();return;}
+  if(pvV.dataset.k!==p.v){pvV.dataset.k=p.v; pvV.src=MV(p.v);}
+  try{pvV.currentTime=0;}catch(e){}
+  pvV.play().then(()=>{if(pvP===p)pvV.classList.add('on');}).catch(()=>{});
+}
+pvV.addEventListener('playing',()=>pvV.classList.add('on'));
 $$('.rowi').forEach(r=>{
-  r.addEventListener('mouseenter',()=>{ pvP=PJ[+r.dataset.k]; pvL=pvP.imgs; pvI=0; pvLab[0].textContent=pvP.t; pvGlitch(()=>pvSet(0)); pv.classList.add('on');
-    clearInterval(pvT); pvT=setInterval(()=>{pvI=(pvI+1)%pvL.length;pvGlitch(()=>pvSet(pvI));},1400); });
-  r.addEventListener('mouseleave',()=>{pv.classList.remove('on');clearInterval(pvT);});
+  r.addEventListener('mouseenter',()=>{ pvP=PJ[+r.dataset.k]; const p=pvP; pvGlitch(()=>pvShow(p)); pv.classList.add('on');
+    cancelAnimationFrame(pvRaf); pvRaf=requestAnimationFrame(pvTick); });
+  r.addEventListener('mouseleave',()=>{pv.classList.remove('on');pvV.pause();cancelAnimationFrame(pvRaf);});
 });
-if(HOVER) setTimeout(()=>PJ.forEach(p=>p.imgs.forEach(u=>{const im=new Image();im.src=u;})),3000);
+/* warm the cache once the list is near, desktop only */
+if(HOVER&&!RM&&'IntersectionObserver' in window){ let warmed=false;
+  new IntersectionObserver((es,o)=>{ if(warmed||!es.some(e=>e.isIntersecting))return; warmed=true; o.disconnect();
+    const q=PJ.filter(p=>p.v).map(p=>p.v); (function next(){const n=q.shift(); if(!n)return;
+      const im=new Image(); im.src=MP(n); fetch(MV(n),{priority:'low'}).catch(()=>{}).finally(()=>setTimeout(next,150));})();
+  },{rootMargin:'600px'}).observe(idx); }
 
 /* credentials viewer */
 const CERTS=[{"id":"osim2026","cat":"hs","role":"Participant","title":"On-Site Sports Injury Management (OSIM 2026)","issuer":"Sports Medicine Residency Program, FK Universitas Indonesia","where":"Webinar","date":"26 Sep 2026","year":2026,"ts":"2026-09-26","w":1000,"h":708},{"id":"duathlon_bdc2026","cat":"hs","role":"Finisher","title":"BDC Duathlon 2026 #4","issuer":"Banua Duathlon Challenge","where":"Banjarbaru","date":"29 Aug 2026","year":2026,"ts":"2026-08-29","w":1000,"h":704},{"id":"claude_biz","cat":"tech","role":"Completion","title":"Claude for Business & Work Productivity","issuer":"PT Taalenta Digital Inteleksia","where":"Sleman","date":"21 Jul 2026","year":2026,"ts":"2026-07-21","w":760,"h":537},{"id":"penguatan_ppm","cat":"csr","role":"Participant","title":"Penguatan Kapasitas Pelaksana PPM melalui Pendekatan Pengembangan dan Pemberdayaan Masyarakat Berkelanjutan","issuer":"PT Arutmin Indonesia × Universitas Padjadjaran","where":"Arutmin Indonesia","date":"1–2 Jul 2026","year":2026,"ts":"2026-07-02","w":760,"h":537},{"id":"marathon_2026","cat":"hs","role":"Finisher","title":"BTN Jakarta International Marathon 2026","issuer":"Bank BTN","where":"Jakarta","date":"14 Jun 2026","year":2026,"ts":"2026-06-14","w":760,"h":537},{"id":"diklat_pop","cat":"k3","role":"Certified","title":"Diklat Berbasis Kompetensi Pengawas Operasional Pertama (POP)","issuer":"PERHAPI · Lembaga Diklat Profesi","where":"PT Arutmin Indonesia","date":"18–21 May 2026","year":2026,"ts":"2026-05-21","w":760,"h":1075},{"id":"isif2025_forum","cat":"csr","role":"Participant","title":"Melampaui Batasan Sosial: Membangun Masa Depan Berkelanjutan dengan Inovasi dan Kolaborasi","issuer":"Social Investment Indonesia","where":"Yogyakarta","date":"10–11 Dec 2025","year":2025,"ts":"2025-12-11","w":1000,"h":708},{"id":"isif2025_mineclosure","cat":"csr","role":"Participant","title":"Integrated Mine Closure","issuer":"Social Investment Indonesia","where":"Yogyakarta","date":"9 Dec 2025","year":2025,"ts":"2025-12-09","w":1000,"h":708},{"id":"isif2025_esg","cat":"csr","role":"Participant","title":"Meningkatkan Kinerja ESG","issuer":"Social Investment Indonesia","where":"Yogyakarta","date":"9 Dec 2025","year":2025,"ts":"2025-12-09","w":1000,"h":708},{"id":"nutrition_webinar","cat":"hs","role":"Participant","title":"Recharge Your Body — Strategi Pemenuhan Gizi dan Olahraga untuk Fit dan Aktif","issuer":"Kemenkes RS Marzoeki Mahdi / ISNA Jawa Barat","where":"—","date":"4 Oct 2025","year":2025,"ts":"2025-10-04","w":760,"h":537},{"id":"semnas_kehutanan","cat":"k3","role":"Participant","title":"Sinergisitas Para Pihak dalam Aksi Mitigasi Perubahan Iklim Berbasis Forestry and Other Land Use (FOLU) di Indonesia","issuer":"Fakultas Kehutanan, Universitas Lambung Mangkurat","where":"Banjarbaru","date":"18 Sep 2024","year":2024,"ts":"2024-09-18","w":760,"h":550},{"id":"praktisi_mengajar","cat":"dev","role":"Participant","title":"Praktisi Mengajar — Angkatan 2","issuer":"Universitas Lambung Mangkurat × Kemdikbudristek","where":"—","date":"Apr–Jul 2023","year":2023,"ts":"2023-07-01","w":760,"h":537},{"id":"iso37101_cert","cat":"csr","role":"Certified","title":"Certified ISO 37101 Implementer","issuer":"Shared Value Indonesia","where":"—","date":"Issued 27 Feb 2023","year":2023,"ts":"2023-02-27","w":760,"h":1097},{"id":"slia4","cat":"csr","role":"Completion","title":"Pengukuran Dampak Program dengan Metode Sustainable Livelihood Impact Assessment (SLIA)","issuer":"Social Investment Indonesia","where":"Surabaya","date":"8–9 Feb 2023","year":2023,"ts":"2023-02-09","w":760,"h":537},{"id":"lfa5","cat":"csr","role":"Completion","title":"Menyusun Kerangka Program dengan Metode Logical Framework Approach (LFA)","issuer":"Social Investment Indonesia","where":"Surabaya","date":"7 Feb 2023","year":2023,"ts":"2023-02-07","w":760,"h":537},{"id":"iso37101_attend","cat":"csr","role":"Attendance · 23 CPD","title":"ISO 37101 Lead Implementer","issuer":"Shared Value Indonesia","where":"Bandung","date":"26 Jan 2023","year":2023,"ts":"2023-01-26","w":760,"h":1097},{"id":"ef_english","cat":"dev","role":"Completion · Score 4.4/5","title":"In-House English Program","issuer":"EF English Centers for Adults","where":"PT Arutmin Indonesia","date":"May–Aug 2022","year":2022,"ts":"2022-08-01","w":760,"h":1075},{"id":"cfcd_cdofficer","cat":"csr","role":"Participant","title":"Community Development for CSR Strategy & Technique","issuer":"Corporate Forum for CSR Development (CFCD)","where":"Kotabaru","date":"26–28 Jul 2022","year":2022,"ts":"2022-07-28","w":760,"h":537},{"id":"humas_digital","cat":"dev","role":"Participant","title":"Menjadi Praktisi Humas yang Modern, Responsif, Adaptif, dan Empatif","issuer":"Radar Banjarmasin Institute","where":"Banjarbaru","date":"16 Jul 2022","year":2022,"ts":"2022-07-16","w":760,"h":552},{"id":"phitagoras","cat":"dev","role":"Completion","title":"Document Control and Management System","issuer":"Phitagoras","where":"—","date":"29–31 May 2022","year":2022,"ts":"2022-05-31","w":760,"h":1075},{"id":"sroi_inhouse","cat":"csr","role":"Completion","title":"Penggunaan Metode SROI dalam Perencanaan dan Evaluasi Program Investasi Sosial","issuer":"Indonesian Social Sustainability Forum","where":"Arutmin Indonesia","date":"17 Feb 2022","year":2022,"ts":"2022-02-17","w":760,"h":537},{"id":"sird31","cat":"csr","role":"Participant","title":"Road to Green and Gold PROPER: A Sustainable Business That Goes Beyond Compliance","issuer":"Social Investment Indonesia","where":"Surabaya","date":"21 Jan 2022","year":2022,"ts":"2022-01-21","w":760,"h":537},{"id":"isif2021","cat":"csr","role":"Attendance","title":"Adopting ESG, Driving Sustainability","issuer":"Social Investment Indonesia","where":"Surabaya","date":"7–9 Dec 2021","year":2021,"ts":"2021-12-09","w":760,"h":537},{"id":"sird30","cat":"csr","role":"Participant","title":"CSR, CSV, SDGs, dan ESG; Berbagai Istilah dan Best Practice-nya","issuer":"Social Investment Indonesia","where":"Surabaya","date":"26 Nov 2021","year":2021,"ts":"2021-11-26","w":760,"h":537},{"id":"sustreport","cat":"csr","role":"Participant","title":"Penyusunan Sustainability Report","issuer":"PT Arutmin Indonesia","where":"Jakarta","date":"6 Jul 2021","year":2021,"ts":"2021-07-06","w":760,"h":526},{"id":"hlh2021","cat":"k3","role":"Participant","title":"Kegiatan Reklamasi dan Pascatambang sebagai Upaya Restorasi Ekosistem","issuer":"PT Arutmin Indonesia","where":"Jakarta","date":"25 Jun 2021","year":2021,"ts":"2021-06-25","w":760,"h":526},{"id":"tambang_csr","cat":"csr","role":"Participant","title":"Peran CSR dan Strategi Pemulihan Ekonomi Daerah","issuer":"Majalah Tambang","where":"Jakarta (webinar)","date":"29 Apr 2021","year":2021,"ts":"2021-04-29","w":760,"h":505},{"id":"srasia","cat":"csr","role":"Attendance","title":"Materiality Testing as a Foundation to Define the Quality of Sustainability Report","issuer":"SR Asia Indonesia","where":"Jakarta","date":"12 Apr 2021","year":2021,"ts":"2021-04-12","w":760,"h":537},{"id":"sird16","cat":"csr","role":"Participant","title":"Peran BUMDes dalam Mewujudkan SDGs Desa","issuer":"Social Investment Indonesia","where":"Surabaya","date":"26 Mar 2021","year":2021,"ts":"2021-03-26","w":760,"h":537},{"id":"cfcd_sdgsaward","cat":"csr","role":"Appreciation","title":"Indonesia SDGs Awards 2021","issuer":"Corporate Forum for CSR Development (CFCD)","where":"Jakarta","date":"26 Mar 2021","year":2021,"ts":"2021-03-26","w":760,"h":537},{"id":"pengawasan_online","cat":"k3","role":"Participant","title":"Pengawasan Online Aspek Teknis Pertambangan Mineral dan Batubara","issuer":"Kementerian ESDM Republik Indonesia","where":"Jakarta","date":"26 Feb 2021","year":2021,"ts":"2021-02-26","w":760,"h":983},{"id":"kesehatan_kerja","cat":"k3","role":"Participant","title":"Kesehatan Kerja Pertambangan","issuer":"PT Arutmin Indonesia","where":"Jakarta","date":"17 Feb 2021","year":2021,"ts":"2021-02-17","w":760,"h":526},{"id":"sird15","cat":"csr","role":"Participant","title":"Implementasi Metode SROI dalam PROPER bagi Perusahaan","issuer":"Social Investment Indonesia","where":"Surabaya","date":"11 Feb 2021","year":2021,"ts":"2021-02-11","w":760,"h":537},{"id":"olahkarsa_cda","cat":"csr","role":"Participant","title":"Collaboration to Make Social Impact","issuer":"Olahkarsa","where":"Bandung","date":"28–30 Nov 2020","year":2020,"ts":"2020-11-30","w":760,"h":1075}];
